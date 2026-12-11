@@ -473,17 +473,17 @@
       pl.line([[0, F0], [A, F0]], { stroke: C.green, 'stroke-width': 1.4 });
       if (isO) pl.line([[0, Ft], [A, Ft]], { stroke: C.purple, 'stroke-width': 1.4 });
       const c0 = A - 2 * Math.sqrt(F0), cw = (A - 2 * Math.sqrt(F0)) / lam, ct = Math.max(0, (A - tau - 2 * Math.sqrt(Ft)) / lam);
-      pl.dot(c0, F0, { fill: C.gray, r: 4 }); pl.text(c0, F0, ' c*', { dy: -6 });
-      if (isO) { pl.dot(cw, F0, { fill: C.navy, r: 5 }); pl.text(cw, F0, 'c_w ', { dy: 16, 'text-anchor': 'end' }); pl.dot(ct, Ft, { fill: C.red, r: 5 }); pl.text(ct, Ft, ' c_t', { dy: -6 }); }
+      pl.dot(c0, F0, { fill: C.gray, r: 4 }); pl.text(c0, F0, ' c₀*', { dy: -6 });
+      if (isO) { pl.dot(cw, F0, { fill: C.navy, r: 5 }); pl.text(cw, F0, 'c_w* ', { dy: 16, 'text-anchor': 'end' }); pl.dot(ct, Ft, { fill: C.red, r: 5 }); pl.text(ct, Ft, ' c_t*', { dy: -6 }); }
       out.innerHTML = legend(out, isO ? [[C.gray, '封閉時的國內營業利潤'], [C.navy, '開放後的國內營業利潤（工資上漲）'], [C.red, '出口市場的營業利潤'], [C.green, '國內的固定成本 F₀'], [C.purple, '出口的固定成本 F_t']] : [[C.gray, '國內營業利潤'], [C.green, '進入國內市場的固定成本 F₀']]) +
         (isO ? `<p>c 小於 <b>${f(ct, 2)}</b>：內銷＋出口；介於 ${f(ct, 2)} 與 <b>${f(cw, 2)}</b>：只內銷；介於 ${f(cw, 2)} 與 ${f(c0, 2)}：開放後退出；大於 ${f(c0, 2)}：本來就不進入。</p>`
-              : `<p>邊際成本低於 c* ＝ <b>${f(c0, 2)}</b> 的廠商，營業利潤足以支付固定成本，會進入市場；c* 到 ${f(A, 0)} 之間的廠商營業利潤為正，但扣掉固定成本會虧損，在門外觀望。</p>`) +
-        `<p class="tw-hint">切到「開放出口」：工資上漲讓藍線比灰線往左縮，最沒有生產力的一群被擠出（自我選擇、促進競爭）；提高 τ 或 F<sub>t</sub>，出口門檻 c_t 往左移，能出口的廠商變少。</p>`;
+              : `<p>邊際成本低於 c<sub>0</sub>* ＝ <b>${f(c0, 2)}</b> 的廠商，營業利潤足以支付固定成本，會進入市場；c<sub>0</sub>* 到 ${f(A, 0)} 之間的廠商營業利潤為正，但扣掉固定成本會虧損，在門外觀望。</p>`) +
+        `<p class="tw-hint">切到「開放出口」：工資上漲讓藍線比灰線往左縮，最沒有生產力的一群被擠出（自我選擇、促進競爭）；提高 τ 或 F<sub>t</sub>，出口門檻 c<sub>t</sub>* 往左移，能出口的廠商變少。</p>`;
       out.innerHTML += how(`每個市場的需求 P ＝ ${A} − Q；一家邊際成本 c 的廠商，營業利潤 ＝ (${A} − c)² ÷ 4（獨占定價的結果）；進入國內市場的固定成本 F₀ ＝ ${F0}。`,
         `情境（封閉／開放出口）、出口的單位貿易成本 τ（${f(tau, 1)}）、出口的固定成本 F<sub>t</sub>（${f(Ft, 1)}）、開放後成本變成 λ 倍（${f(lam, 2)}）。`,
-        [`進入門檻 c*：營業利潤剛好等於固定成本，(${A} − c)² ÷ 4 ＝ ${F0} → ${A} − c ＝ 2√${F0} ＝ ${f(2 * Math.sqrt(F0), 2)} → c* ＝ ${f(c0, 2)}。`,
-         isO ? `開放後成本變成 λc，門檻縮成 c<sub>w</sub> ＝ c* ÷ λ ＝ ${f(c0, 2)} ÷ ${f(lam, 2)} ＝ ${f(cw, 2)}。` : `封閉時沒有出口，只比較國內營業利潤和 F₀。`,
-         isO ? `出口門檻：(${A} − λc − τ)² ÷ 4 ＝ F<sub>t</sub> → c<sub>t</sub> ＝ (${A} − ${f(tau, 1)} − 2√${f(Ft, 1)}) ÷ ${f(lam, 2)} ＝ (${A} − ${f(tau, 1)} − ${f(2 * Math.sqrt(Ft), 2)}) ÷ ${f(lam, 2)} ＝ ${f(ct, 2)}。` : `切到「開放出口」可以看出口門檻怎麼算。`]);
+        [`封閉時的進入門檻 c<sub>0</sub>*（下標 0 ＝ 還沒開放）：營業利潤剛好等於固定成本，(${A} − c)² ÷ 4 ＝ ${F0} → ${A} − c ＝ 2√${F0} ＝ ${f(2 * Math.sqrt(F0), 2)} → c<sub>0</sub>* ＝ ${f(c0, 2)}。`,
+         isO ? `開放後成本變成 λc，國內門檻縮成 c<sub>w</sub>*（w ＝ wage，工資）＝ c<sub>0</sub>* ÷ λ ＝ ${f(c0, 2)} ÷ ${f(lam, 2)} ＝ ${f(cw, 2)}。` : `封閉時沒有出口，只比較國內營業利潤和 F₀。`,
+         isO ? `出口門檻 c<sub>t</sub>*（t ＝ trade，貿易）：(${A} − λc − τ)² ÷ 4 ＝ F<sub>t</sub> → c<sub>t</sub>* ＝ (${A} − ${f(tau, 1)} − 2√${f(Ft, 1)}) ÷ ${f(lam, 2)} ＝ (${A} − ${f(tau, 1)} − ${f(2 * Math.sqrt(Ft), 2)}) ÷ ${f(lam, 2)} ＝ ${f(ct, 2)}。` : `切到「開放出口」可以看出口門檻怎麼算。`]);
     }
     draw();
   };
