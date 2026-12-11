@@ -528,6 +528,11 @@ table.cmp td,table.cmp th{vertical-align:top}
 :root[data-theme="dark"] .tw-svg .tw-tick{fill:#5b6577}
 :root[data-theme="dark"] .tw-svg .tw-lab{fill:#3a4354}
 :root[data-theme="dark"] .tw-svg .tw-note,:root[data-theme="dark"] .tw-svg .tw-title{fill:#1a2230}
+/* 互動圖下方「這張圖的假設與算法」（12/11） */
+.tw-how{font-size:14px;line-height:1.7;border:1px solid var(--line,#dce1e8);border-radius:8px;padding:8px 12px;margin-top:8px}
+.tw-how p{margin:4px 0}
+.tw-how ol{margin:4px 0 4px 1.2em;padding:0}
+.tw-how li{margin:2px 0;overflow-wrap:anywhere}
 
 /* ── 簡報對照（ui/slides.py）：右邊筆記連續往下讀；左邊簡報固定在畫面上，讀到哪一段就換成那一段的簡報 ── */
 body.has-slides .wrap{max-width:1500px}
@@ -560,8 +565,3 @@ body.has-slides .wrap{max-width:1500px}
   .sl-mob .sl-pg span{font-size:11px;padding:2px 5px}
 }
 @media print{.sl-view{display:none}.sl-mob{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}}
-/* 互動圖下方「這張圖的假設與算法」（12/11） */
-.tw-how{font-size:14px;line-height:1.7;border:1px solid var(--line,#dce1e8);border-radius:8px;padding:8px 12px;margin-top:8px}
-.tw-how p{margin:4px 0}
-.tw-how ol{margin:4px 0 4px 1.2em;padding:0}
-.tw-how li{margin:2px 0;overflow-wrap:anywhere}
