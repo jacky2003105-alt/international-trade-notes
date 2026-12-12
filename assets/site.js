@@ -13,6 +13,7 @@ var ICON={
  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>',
  up:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'};
 
 /* ---------- 深色模式（跟隨系統；手動切換後記住） ---------- */
@@ -45,8 +46,16 @@ tools.innerHTML='<button type="button" class="tb rd-search-btn" aria-label="搜�
  (hasQ?'<button type="button" class="tb rd-weak-btn" aria-pressed="false" aria-label="只看標記不熟的題目">'+ICON.star+'<span class="lb">只看不熟</span></button>':'')+
  (hasSec?'<button type="button" class="tb rd-outline-btn" aria-expanded="false" aria-label="本頁大綱">'+ICON.list+'<span class="lb">本頁大綱</span></button>':'')+
  (hasQ?'<button type="button" class="tb toggle-all">顯示全部解答</button>':'')+
+ '<button type="button" class="tb rd-tool-btn" aria-expanded="false" aria-haspopup="true" aria-label="學習工具">'+ICON.tool+'<span class="lb">學習工具</span></button>'+
  '<button type="button" class="tb icon rd-theme" aria-label="切換深色模式"></button>';
 bar.appendChild(tools);
+var toolBtn=$('.rd-tool-btn',tools),toolMenu=document.createElement('nav');toolMenu.className='rd-toolmenu';toolMenu.hidden=true;toolMenu.setAttribute('aria-label','學習工具');
+toolMenu.innerHTML=(window.TOOLMENU||[['exam.html','測驗模式','從題庫隨機抽題，答對的不再出現'],['notes.html','我的重點與筆記','畫重點、加筆記，依章節整理']]).map(function(t){return '<a href="'+t[0]+'"'+(PAGE+'.html'===t[0]?' aria-current="page"':'')+'><b>'+t[1]+'</b><small>'+t[2]+'</small></a>';}).join('');
+B.appendChild(toolMenu);
+function closeTools(){toolMenu.hidden=true;toolBtn.setAttribute('aria-expanded','false');}
+toolBtn.onclick=function(e){e.stopPropagation();var o=toolMenu.hidden;toolMenu.hidden=!o;toolBtn.setAttribute('aria-expanded',o);if(o){var r=toolBtn.getBoundingClientRect();toolMenu.style.top=(r.bottom+8)+'px';toolMenu.style.right=Math.max(8,window.innerWidth-r.right)+'px';}};
+document.addEventListener('click',function(e){if(!toolMenu.hidden&&!e.target.closest('.rd-toolmenu'))closeTools();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTools();});
 var themeBtn=$('.rd-theme',tools);
 function themeIcon(){var d=root.getAttribute('data-theme')==='dark';themeBtn.innerHTML=d?ICON.sun:ICON.moon;themeBtn.title=d?'切換成淺色':'切換成深色';}
 themeIcon();themeBtn.onclick=function(){var t=root.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(t);ls('notes:theme',t);themeIcon();};
@@ -61,11 +70,23 @@ function onScrollUI(){var h=document.documentElement,max=h.scrollHeight-h.client
 var qs=$$('.q');
 if(qs.length){var fl=document.createElement('button');fl.type='button';fl.className='rd-float toggle-all';fl.textContent='顯示全部解答';B.appendChild(fl);}
 var alls=$$('.toggle-all');
-function setQ(q,open){var b=$('.toggle',q),s=$('.sol',q);if(!b||!s)return;s.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'隱藏解答':'顯示解答';}
+function setQ(q,open){var b=$('.toggle',q),s=$('.sol',q);if(!b||!s)return;s.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'隱藏解答':'顯示解答';if(open)checkAns(q);}
 function anyOpen(){return qs.some(function(q){var s=$('.sol',q);return s&&!s.hidden;});}
 function sync(){var t=anyOpen()?'隱藏全部解答':'顯示全部解答';alls.forEach(function(b){b.textContent=t;});}
 qs.forEach(function(q){var b=$('.toggle',q);if(b)b.onclick=function(){setQ(q,$('.sol',q).hidden);sync();};});
 alls.forEach(function(b){b.onclick=function(){var o=!anyOpen();qs.forEach(function(q){setQ(q,o);});sync();};});
+/* ---------- 填空、簡答、寫程式的作答區（2026/12/11）：內容存在這台裝置；填空題打開解答時自動比對 ---------- */
+function normA(t){return String(t).toLowerCase().replace(/[`'"“”‘’\s]/g,'').replace(/\(\)$/,'').replace(/[。．.]$/,'');}
+function checkAns(q){var inp=$('input.q-input',q),out=$('.q-check',q);if(!inp||!out)return;var v=inp.value.trim();
+ if(!v){out.textContent='';out.className='q-check';return;}
+ var toks=[];try{toks=JSON.parse(inp.getAttribute('data-ans')||'[]');}catch(e){}
+ if(!toks.length){out.textContent='';out.className='q-check';return;}
+ var mine=v.split(/[;；,，、\s]+|與|和/).map(normA).filter(Boolean),ok=toks.length&&toks.every(function(t){var n=normA(t);return mine.some(function(m){return m===n||m===n.replace(/\(.*\)$/,'');});});
+ out.textContent=ok?'✓ 和參考答案一致':'和參考答案不同，請對照下面的答案';out.className='q-check '+(ok?'ok':'no');}
+qs.forEach(function(q){var inp=$('.q-input',q);if(!inp)return;var k=KEY+':ans:'+PAGE+'#'+q.id,v=ls(k);if(v)inp.value=v;
+ inp.addEventListener('input',function(){ls(k,inp.value||null);var o=$('.q-check',q);if(o){o.textContent='';o.className='q-check';}});
+ if(inp.tagName==='INPUT')inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();setQ(q,true);sync();}});
+ if(inp.tagName==='TEXTAREA')inp.addEventListener('keydown',function(e){if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();var a=inp.selectionStart,b=inp.selectionEnd;inp.value=inp.value.slice(0,a)+'  '+inp.value.slice(b);inp.selectionStart=inp.selectionEnd=a+2;ls(k,inp.value);}});});
 /* ---------- 選擇題：點選項就判斷對錯，並打開正確答案與詳解 ---------- */
 qs.forEach(function(q){var key=q.getAttribute('data-key'),lis=$$('.opts li[data-k]',q);if(!key||!lis.length)return;
  q.classList.add('q-mc');var fb=document.createElement('p');fb.className='q-fb';fb.setAttribute('aria-live','polite');fb.hidden=true;

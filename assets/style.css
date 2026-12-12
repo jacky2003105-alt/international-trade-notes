@@ -534,6 +534,37 @@ table.cmp td,table.cmp th{vertical-align:top}
 .tw-how ol{margin:4px 0 4px 1.2em;padding:0}
 .tw-how li{margin:2px 0;overflow-wrap:anywhere}
 
+/* ---------- 練習題的 HINT（2026/12/11） ---------- */
+.q-hint{margin:0 0 10px;padding:7px 12px;border-left:3px solid var(--teal);background:var(--teal-soft);border-radius:0 8px 8px 0;color:var(--text-2);font-size:15px;line-height:1.7}
+.q-hint code{font-size:.92em}
+@media print{.q-hint{background:none}}
+
+/* ---------- 作答區與學習工具選單（2026/12/11） ---------- */
+.q-answer{margin:10px 0 4px}
+.q-answer label{display:block;font-size:13px;color:var(--text-2);font-weight:600}
+.q-answer .q-input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:15px/1.6 var(--sans,inherit);font-weight:400}
+.q-answer textarea.q-input{resize:vertical;min-height:90px}
+.q-answer textarea.q-input.code,.q-answer input.q-input{font-family:var(--mono)}
+.q-answer .q-input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.q-check{display:inline-block;margin-top:6px;font-size:14px;font-weight:600}
+.q-check.ok{color:var(--teal)}.q-check.no{color:#b4532c}
+.rd-toolmenu{position:fixed;z-index:60;width:min(290px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003;padding:6px}
+.rd-toolmenu a{display:block;padding:9px 12px;border-radius:8px;color:var(--text);text-decoration:none}
+.rd-toolmenu a:hover,.rd-toolmenu a[aria-current]{background:var(--teal-soft)}
+.rd-toolmenu b{display:block;font-size:15px}.rd-toolmenu small{display:block;color:var(--text-2);font-size:12.5px;margin-top:2px}
+@media print{.q-answer,.rd-toolmenu{display:none}}
+.ex-pool{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.8}
+.ex-reset,.ex-pooling button{margin-left:6px;padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;cursor:pointer}
+.ex-pooling{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.ex-pooling:empty{display:none}
+.ex-pooling button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ex-tag{font-size:13.5px;font-weight:600;color:var(--text-2)}.ex-tag.ok{color:var(--teal)}
+.ex-counts .ex-cnt{display:inline-flex;align-items:center;gap:6px;cursor:default}
+.chip.ex-cnt input{position:static;opacity:1;pointer-events:auto;width:62px;padding:4px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--text);font:15px var(--mono)}
+.ex-cnt small{color:var(--text-3);font-size:12px}
+.ex-note{font-size:13px;color:var(--text-2);margin:6px 0 0}
+.sec a.cta{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+
 /* ── 簡報對照（ui/slides.py）：右邊筆記連續往下讀；左邊簡報固定在畫面上，讀到哪一段就換成那一段的簡報 ── */
 body.has-slides .wrap{max-width:1500px}
 .sl-seg{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);column-gap:30px;padding:4px 0 8px}
