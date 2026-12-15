@@ -586,6 +586,14 @@ table.cmp td,table.cmp th{vertical-align:top}
 .ex-star{margin-left:4px;padding:4px 12px;border:1px solid var(--warn);border-radius:999px;background:var(--surface);color:var(--warn);font:700 13.5px var(--font);cursor:pointer}
 .ex-star[aria-pressed="true"]{background:var(--warn);color:#fff}
 .ex-grp{font-size:12.5px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:2px 9px}
+/* 浮動說明 */
+a[data-tip]{text-decoration-style:dotted;text-underline-offset:3px}
+.tip-pop{position:fixed;z-index:300;background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px 14px;font-size:14px;line-height:1.65;max-height:calc(100vh - 16px);overflow:auto}
+.tip-pop[hidden]{display:none}
+.tip-h{font-weight:700;font-size:15px;margin-bottom:6px}
+.tip-pop img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);margin:4px 0 8px}
+.tip-pop p{margin:0 0 8px}
+.tip-go{font-weight:700}
 
 /* ── 簡報對照（ui/slides.py）：右邊筆記連續往下讀；左邊簡報固定在畫面上，讀到哪一段就換成那一段的簡報 ── */
 body.has-slides .wrap{max-width:1500px}

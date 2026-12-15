@@ -279,6 +279,27 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.clo
 (function(){var B=document.body,KEY=B.getAttribute('data-key')||'notes';if(B.getAttribute('data-page')==='exam')return;
 try{var r=JSON.parse(localStorage.getItem(KEY+':exrun')||'null');if(!r||!r.ids||!localStorage.getItem(KEY+':exback'))return;}catch(e){return;}
 var a=document.createElement('a');a.href='exam.html#resume';a.className='ex-back';a.innerHTML='← 回到測驗<small>第 '+((r.i||0)+1)+' / '+r.ids.length+' 題</small>';document.body.appendChild(a);})();
+/* 浮動說明（考前重點頁）：<a data-tip data-fig data-title>。電腦滑過去顯示；手機第一次點顯示、再點或按「前往」才跳轉。 */
+(function(){var links=[].slice.call(document.querySelectorAll('a[data-tip]'));if(!links.length)return;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var pop=document.createElement('div');pop.className='tip-pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+var cur=null,hideT=null,hov=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
+function place(a){if(!a)return;var r=a.getBoundingClientRect(),w=Math.min(400,innerWidth-16);pop.style.width=w+'px';
+ var left=Math.min(Math.max(8,r.left),innerWidth-w-8),ph=pop.offsetHeight,top=r.bottom+8;
+ if(top+ph>innerHeight-8&&r.top-ph-8>8)top=r.top-ph-8;if(top+ph>innerHeight-8)top=Math.max(8,innerHeight-ph-8);
+ pop.style.left=left+'px';pop.style.top=top+'px';}
+function show(a){clearTimeout(hideT);cur=a;var fig=a.getAttribute('data-fig'),t=a.getAttribute('data-title')||a.textContent;
+ pop.innerHTML='<div class="tip-h">'+esc(t)+'</div>'+(fig?'<img src="'+esc(fig)+'" alt="'+esc(t)+'">':'')+'<p>'+esc(a.getAttribute('data-tip'))+'</p><a class="tip-go" href="'+esc(a.getAttribute('href'))+'">前往講這個的地方 →</a>';
+ pop.hidden=false;var im=pop.querySelector('img');if(im)im.onload=function(){place(cur);};place(a);}
+function hide(){pop.hidden=true;cur=null;}
+if(hov){links.forEach(function(a){a.addEventListener('mouseenter',function(){show(a);});a.addEventListener('mouseleave',function(){hideT=setTimeout(hide,250);});
+  a.addEventListener('focus',function(){show(a);});a.addEventListener('blur',function(){hideT=setTimeout(hide,250);});});
+ pop.addEventListener('mouseenter',function(){clearTimeout(hideT);});pop.addEventListener('mouseleave',function(){hideT=setTimeout(hide,200);});
+ addEventListener('scroll',function(){if(cur)hide();},{passive:true});}
+else{links.forEach(function(a){a.addEventListener('click',function(e){if(cur!==a){e.preventDefault();show(a);}});});
+ document.addEventListener('click',function(e){if(cur&&!pop.contains(e.target)&&!(e.target.closest&&e.target.closest('a[data-tip]')))hide();});
+ addEventListener('scroll',function(){if(cur)place(cur);},{passive:true});}
+addEventListener('keydown',function(e){if(e.key==='Escape')hide();});})();
 
 /* 簡報對照：讀到哪一段（畫面上方約 35% 的位置），左邊就換成那一段的簡報 */
 (function(){
