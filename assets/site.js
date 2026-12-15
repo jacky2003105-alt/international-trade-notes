@@ -289,7 +289,7 @@ function place(a){if(!a)return;var r=a.getBoundingClientRect(),w=Math.min(400,in
  if(top+ph>innerHeight-8&&r.top-ph-8>8)top=r.top-ph-8;if(top+ph>innerHeight-8)top=Math.max(8,innerHeight-ph-8);
  pop.style.left=left+'px';pop.style.top=top+'px';}
 function show(a){clearTimeout(hideT);cur=a;var fig=a.getAttribute('data-fig'),t=a.getAttribute('data-title')||a.textContent;
- pop.innerHTML='<div class="tip-h">'+esc(t)+'</div>'+(fig?'<img src="'+esc(fig)+'" alt="'+esc(t)+'">':'')+'<p>'+esc(a.getAttribute('data-tip'))+'</p><a class="tip-go" href="'+esc(a.getAttribute('href'))+'">前往講這個的地方 →</a>';
+ pop.innerHTML='<div class="tip-h">'+esc(t)+'</div>'+(fig?'<img src="'+esc(fig)+'" alt="'+esc(t)+'">':'')+'<p>'+esc(a.getAttribute('data-tip')).split('§').join('<br>')+'</p><a class="tip-go" href="'+esc(a.getAttribute('href'))+'">前往講這個的地方 →</a>';
  pop.hidden=false;var im=pop.querySelector('img');if(im)im.onload=function(){place(cur);};place(a);}
 function hide(){pop.hidden=true;cur=null;}
 if(hov){links.forEach(function(a){a.addEventListener('mouseenter',function(){show(a);});a.addEventListener('mouseleave',function(){hideT=setTimeout(hide,250);});
