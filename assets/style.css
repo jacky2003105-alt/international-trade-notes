@@ -564,6 +564,28 @@ table.cmp td,table.cmp th{vertical-align:top}
 .ex-cnt small{color:var(--text-3);font-size:12px}
 .ex-note{font-size:13px;color:var(--text-2);margin:6px 0 0}
 .sec a.cta{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+/* 測驗模式 v7：一題一題 */
+.ex-nav{display:flex;gap:8px}
+.ex-tally{color:var(--text-2);font-weight:500}
+.ex-progress{height:5px;border-radius:99px;background:var(--surface-2);margin:-6px 0 14px;overflow:hidden}
+.ex-progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.ex-next-row{display:flex;gap:12px;justify-content:center;align-items:center;margin:18px 0 40px}
+.ex-skip{height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text-2);font:600 14.5px var(--font);cursor:pointer}
+.ex-teach{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ex-go{font-weight:700}
+.ex-hint{font-size:13px;color:var(--text-3)}
+.ex-result{scroll-margin-top:calc(var(--header-h) + 70px)}
+.ex-resume{border:2px solid var(--accent)}
+.ex-review{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ex-review button{width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:14.5px var(--font);cursor:pointer}
+.ex-rv-ok b{color:var(--ok)}.ex-rv-bad b{color:var(--bad)}.ex-rv-bad button{border-color:var(--bad)}
+.ex-back{position:fixed;left:16px;bottom:20px;z-index:90;display:flex;flex-direction:column;align-items:center;padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff!important;font-weight:700;text-decoration:none!important;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ex-back small{font-weight:500;font-size:12px;opacity:.9}
+@media(max-width:600px){.ex-bar{flex-wrap:wrap;gap:6px}.ex-nav .ex-quit{padding:0 9px}}
+.ex-tag.bad{color:var(--bad)}
+.ex-star{margin-left:4px;padding:4px 12px;border:1px solid var(--warn);border-radius:999px;background:var(--surface);color:var(--warn);font:700 13.5px var(--font);cursor:pointer}
+.ex-star[aria-pressed="true"]{background:var(--warn);color:#fff}
+.ex-grp{font-size:12.5px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:2px 9px}
 
 /* ── 簡報對照（ui/slides.py）：右邊筆記連續往下讀；左邊簡報固定在畫面上，讀到哪一段就換成那一段的簡報 ── */
 body.has-slides .wrap{max-width:1500px}

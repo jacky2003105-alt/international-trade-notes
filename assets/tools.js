@@ -27,7 +27,7 @@ if(app&&window.QBANK){
   var chs=QB.ch.filter(function(c){return ALL.some(function(q){return q.p===c[0];});});
   var nDone=ALL.filter(function(q){return done[qk(q)]&&!weak[qk(q)];}).length,nWeak=ALL.filter(function(q){return weak[qk(q)];}).length;
   app.innerHTML='<section class="sec exam-setup"><h2>出一份測驗</h2>'+
-   '<p class="ex-pool">題庫共 <b>'+ALL.length+'</b> 題：還沒移出的 <b>'+(ALL.length-nDone)+'</b> 題（其中標「不熟」<b>'+nWeak+'</b> 題），已經答對或選擇不放回而移出的 <b>'+nDone+'</b> 題。'+
+   '<p class="ex-pool">題庫共 <b>'+ALL.length+'</b> 題：還沒移出的 <b>'+(ALL.length-nDone)+'</b> 題（其中加星號 <b>'+nWeak+'</b> 題），已經答對而移出的 <b>'+nDone+'</b> 題。答錯的題目一定會放回題庫。'+
    (nDone?' <button type="button" class="ex-reset" id="exReset">重設題庫（全部放回）</button>':'')+'</p>'+
    '<div class="ex-row"><div class="ex-label">章節</div><div class="ex-chips" id="exCh">'+chs.map(function(c){var n=ALL.filter(function(q){return q.p===c[0]&&inPool(q);}).length;
      return '<label class="chip"><input type="checkbox" value="'+c[0]+'" checked><span>'+esc(c[1])+'<small>'+n+' 題</small></span></label>';}).join('')+'</div>'+
@@ -38,7 +38,7 @@ if(app&&window.QBANK){
    '<div class="ex-row"><div class="ex-label">難度</div><div class="ex-chips" id="exLv">'+levels.map(function(k){return '<label class="chip"><input type="checkbox" value="'+k+'" checked><span>'+k+'</span></label>';}).join('')+'</div></div>'+
    '<div class="ex-row"><div class="ex-label">範圍</div><div class="ex-chips">'+
     '<label class="chip"><input type="radio" name="exScope" value="pool" checked><span>題庫裡的題目（不含已移出）</span></label>'+
-    '<label class="chip"><input type="radio" name="exScope" value="weak"><span>只出標記「不熟」的題目</span></label>'+
+    '<label class="chip"><input type="radio" name="exScope" value="weak"><span>只出加星號的題目</span></label>'+
     '<label class="chip"><input type="radio" name="exScope" value="all"><span>全部題目（含已移出）</span></label></div></div>'+
    '<p class="ex-avail" id="exAvail"></p><button type="button" class="ex-start" id="exStart">開始測驗</button></section>'+
    (hist.length?'<section class="sec"><h2>最近的測驗</h2><table class="ex-hist"><thead><tr><th>時間</th><th>範圍</th><th>得分</th></tr></thead><tbody>'+
@@ -60,68 +60,104 @@ if(app&&window.QBANK){
    kinds.forEach(function(k){var n=c[k]||0;if(!n)return;var A=all.filter(function(q){return q.kind===k;});
     var w=shuffle(A.filter(function(q){return weak[qk(q)];})),o=shuffle(A.filter(function(q){return !weak[qk(q)];})),nw=Math.min(w.length,Math.ceil(n/3));
     var pick=w.slice(0,nw).concat(o.slice(0,n-nw));if(pick.length<n)pick=pick.concat(w.slice(nw,nw+n-pick.length));p=p.concat(shuffle(pick));});
+   /* 題組：抽到其中一題就整組一起出，照原本的順序排在一起 */
+   var seen={},out=[];p.forEach(function(q){if(seen[qk(q)])return;if(q.g){ALL.filter(function(x){return x.g===q.g;}).forEach(function(x){if(!seen[qk(x)]){seen[qk(x)]=1;out.push(x);}});}else{seen[qk(q)]=1;out.push(q);}});p=out;
    /* 照考卷順序：選擇 → 填空 → 簡答 → 寫程式 */
    var order=['選擇','填空','計算','簡答','寫程式'];p.sort(function(a,b){return order.indexOf(a.kind)-order.indexOf(b.kind);});
    var r=$$('#exCh input:checked').length===chs.length?'全部章節':$$('#exCh input:checked').map(function(i){return chName(QB.ch.filter(function(c){return c[0]===i.value;})[0][1]);}).join('、');
    run(p,r);};
  };
- var run=function(qs,range){
-  app.innerHTML='<div class="ex-bar"><span id="exProg">已作答 0 / '+qs.length+'</span><button type="button" class="ex-quit">放棄並返回</button></div>'+
-   qs.map(function(q,i){var mc=q.kind==='選擇';
-    return '<article class="q ex-q" data-i="'+i+'"><div class="q-meta"><h4>第 '+(i+1)+' 題</h4><span class="q-kind">'+esc(q.kind)+'｜'+esc(q.level)+'</span><span class="q-title">'+esc(q.title)+'</span></div>'+
-     '<div class="q-text">'+q.stem+'</div>'+
-     (mc?'<ol class="opts ex-opts">'+q.opts.map(function(o){return '<li><label><input type="radio" name="ex'+i+'" value="'+o[0]+'"><b>('+o[0]+')</b><span>'+o[1].replace(/^<p>|<\/p>$/g,'')+'</span></label></li>';}).join('')+'</ol>'
-        :'<textarea class="ex-ans" rows="'+(q.kind==='寫程式'?6:3)+'" spellcheck="false" placeholder="寫下你的答案（交卷後對照參考答案，自己判斷對錯）"></textarea>')+
-     '<div class="ex-result" hidden></div></article>';}).join('')+
-   '<div class="ex-submit-row"><button type="button" class="ex-start" id="exSubmit">交卷</button></div>';
-  math(app);window.scrollTo(0,0);
-  function prog(){var n=0;qs.forEach(function(q,i){var a=$('.ex-q[data-i="'+i+'"]');if(q.kind==='選擇'?$('input:checked',a):$('textarea',a).value.trim())n++;});$('#exProg').textContent='已作答 '+n+' / '+qs.length;}
-  app.oninput=prog;app.onchange=prog;
-  $('.ex-quit').onclick=function(){setup();};
-  $('#exSubmit').onclick=function(){grade(qs,range);};
- };
- /* 一題結束後的題庫處理：答對 → 移出；答錯 → 依選擇放回或移出 */
+ /* 一題結束後的題庫處理（v7）：答錯 → 一定放回題庫；答對 → 移出，但點星星可以留在題庫（怕是猜對的）。 */
  function decide(q,res,ok){var k=qk(q),box=$('.ex-pooling',res);
-  function paint(){var on=!done[k]||weak[k];
-   if(ok){box.innerHTML='<span class="ex-tag ok">答對，已移出題庫</span>'+(weak[k]?'<span class="ex-tag">仍標「不熟」，會留在題庫</span>':'');return;}
-   box.innerHTML='<span class="ex-tag">答錯了：要放回題庫，之後再抽到嗎？</span><button type="button" data-b="1" aria-pressed="'+(on?'true':'false')+'">放回題庫</button><button type="button" data-b="0" aria-pressed="'+(on?'false':'true')+'">不用放回</button>';
-   $$('button',box).forEach(function(b){b.onclick=function(){if(b.getAttribute('data-b')==='1')delete done[k];else{done[k]=1;}saveD();paint();};});}
-  if(ok)done[k]=1;else delete done[k];   /* 答錯預設「放回題庫」，可以改成不放回 */
-  saveD();paint();}
- var grade=function(qs,range){
-  var auto=0,autoN=0,self=[];
-  qs.forEach(function(q,i){var a=$('.ex-q[data-i="'+i+'"]'),res=$('.ex-result',a),link=q.p+'.html#'+q.sid,src=q.p+'.html#'+q.id,mc=q.kind==='選擇';
-   $$('input,textarea',a).forEach(function(x){x.disabled=true;});
-   var head='';
-   if(mc){autoN++;var pick=($('input:checked',a)||{}).value,ok=pick===q.key;if(ok)auto++;
-    a.classList.add(ok?'ex-ok':'ex-bad');
-    $$('.ex-opts li',a).forEach(function(li){var v=$('input',li).value;if(v===q.key)li.classList.add('is-key');else if(v===pick)li.classList.add('is-wrong');});
-    head='<p class="ex-verdict">'+(ok?'答對了':(pick?'答錯了，你選 ('+pick+')':'沒有作答'))+'</p>';}
-   else{self.push(i);head='<p class="ex-verdict">對照參考答案，自己判斷：<button type="button" data-v="1">我答對了</button><button type="button" data-v="0">我答錯了</button></p>';}
-   var wk=qk(q);
-   res.innerHTML=head+'<p class="ex-pooling"></p><div class="sol">'+q.sol+'</div><p class="ex-links"><a href="'+link+'">回到教學：'+esc(chName(q.ch))+' '+esc(q.sec)+' →</a><a href="'+src+'">看原題</a>'+
-     '<button type="button" class="ex-weak" aria-pressed="'+(weak[wk]?'true':'false')+'">'+(weak[wk]?'★ 不熟（留在題庫）':'☆ 標記不熟')+'</button></p>';
-   res.hidden=false;
-   if(mc)decide(q,res,ok);
-   $('.ex-weak',res).onclick=function(){var b=this,on=b.getAttribute('aria-pressed')!=='true';if(on)weak[wk]=1;else delete weak[wk];
-    saveW();b.setAttribute('aria-pressed',on);b.textContent=on?'★ 不熟（留在題庫）':'☆ 標記不熟';var pb=$('.ex-pooling',res);if(pb.innerHTML&&a.classList.contains('ex-ok'))decide(q,res,true);};
-   $$('.ex-verdict button',res).forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v');a.setAttribute('data-self',v);a.classList.remove('ex-ok','ex-bad');a.classList.add(v==='1'?'ex-ok':'ex-bad');
-    $$('.ex-verdict button',res).forEach(function(x){x.classList.toggle('on',x===b);});decide(q,res,v==='1');score();};});
-  });
-  math(app);
-  var box=document.createElement('section');box.className='sec ex-score';app.insertBefore(box,app.firstChild.nextSibling);
-  function score(){var s=auto,judged=0;self.forEach(function(i){var v=$('.ex-q[data-i="'+i+'"]').getAttribute('data-self');if(v!==null){judged++;if(v==='1')s++;}});
-   var pend=self.length-judged,left=ALL.filter(inPool).length;
-   box.innerHTML='<h2>成績</h2><p class="ex-big">'+s+' <small>/ '+qs.length+'</small></p><p>選擇題自動計分 '+auto+' / '+autoN+'。'+(self.length?('其他題型自評 '+judged+' / '+self.length+(pend?'，還有 '+pend+' 題沒評':'')+'。'):'')+
-    '答對的題目已移出題庫；答錯的預設放回題庫，可以在每題下面改成「不用放回」；標「不熟」的題目一定會留在題庫。題庫現在還有 '+left+' 題。</p>'+
-    '<p><button type="button" class="ex-start" id="exAgain">再出一份</button></p>';
-   $('#exAgain').onclick=setup;
-   if(!pend&&!box.getAttribute('data-saved')){box.setAttribute('data-saved','1');var h=J(KEY+':exams',[]);var d=new Date();
-    h.unshift({t:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),r:range,s:s,n:qs.length});ls(KEY+':exams',JSON.stringify(h.slice(0,30)));}}
-  app.oninput=null;app.onchange=null;score();$('.ex-submit-row').remove();$('.ex-bar').innerHTML='<span>已交卷</span><button type="button" class="ex-quit">返回出題</button>';$('.ex-quit').onclick=setup;
-  window.scrollTo(0,0);
+  if(ok)done[k]=1;else delete done[k];saveD();
+  function paint(){var st=!!weak[k];
+   box.innerHTML=(ok?(st?'<span class="ex-tag ok">答對；已加星號，這題留在題庫</span>':'<span class="ex-tag ok">答對，已移出題庫。如果是猜對的，點星號放回題庫 →</span>')
+     :'<span class="ex-tag bad">答錯，已放回題庫，之後還會抽到</span>')+
+    '<button type="button" class="ex-star" aria-pressed="'+st+'" title="加星號：留在題庫，下次還會抽到，而且優先抽">'+(st?'★ 已加星號':(ok?'☆ 加星號放回題庫':'☆ 加星號（之後優先抽）'))+'</button>';
+   $('.ex-star',box).onclick=function(){if(weak[k])delete weak[k];else weak[k]=1;saveW();paint();};}
+  paint();}
+ /* v7（2026/12/15）：一題一題作答，選完馬上對答案、看詳解；詳解附「回到教學」連結，
+    看完教學頁按右下角「回到測驗」就回到同一題，接著做下一題。進行中的測驗存在 KEY:exrun。 */
+ var BYK={};ALL.forEach(function(q){BYK[qk(q)]=q;});
+ function teach(q){if(/^ch\d\d$/.test(q.p))return q.p+'.html#'+q.sid;var m=/href="(ch\d\d\.html#s[\w-]+)"/.exec(q.sol);return m?m[1]:q.p+'.html#'+q.sid;}
+ function teachName(h){var m=/^ch(\d\d)\.html#s(\d+)-(\d+)/.exec(h);return m?('第 '+(+m[1])+' 章 '+m[2]+'.'+m[3]+' 節'):'原題所在的頁面';}
+ function saveRun(st){ls(KEY+':exrun',JSON.stringify(st));}
+ function endRun(){try{localStorage.removeItem(KEY+':exrun');localStorage.removeItem(KEY+':exback');}catch(e){}}
+ var run=function(qs,range){
+  var st={ids:qs.map(qk),i:0,ans:{},r:range};saveRun(st);play(st);
  };
- setup();
+ var play=function(st){
+  var qs=st.ids.map(function(k){return BYK[k];}).filter(Boolean);if(!qs.length){endRun();setup();return;}
+  if(st.i>=qs.length)st.i=qs.length-1;
+  function tally(){var ok=0,bad=0;Object.keys(st.ans).forEach(function(k){var a=st.ans[k];if(a.ok===true)ok++;else if(a.ok===false)bad++;});return [ok,bad];}
+  app.onchange=null;app.oninput=null;
+  function show(i){st.i=i;saveRun(st);var q=qs[i],mc=q.kind==='選擇',a=st.ans[i],t=tally(),nA=Object.keys(st.ans).length;
+   app.innerHTML='<div class="ex-bar"><span>第 <b>'+(i+1)+'</b> / '+qs.length+' 題<small class="ex-tally">　答對 '+t[0]+'｜答錯 '+t[1]+'</small></span>'+
+    '<span class="ex-nav"><button type="button" class="ex-quit" id="exPrev"'+(i?'':' disabled')+'>← 上一題</button><button type="button" class="ex-quit" id="exEnd">結束看成績</button></span></div>'+
+    '<div class="ex-progress"><i style="width:'+Math.round(nA/qs.length*100)+'%"></i></div>'+
+    '<article class="q ex-q" data-i="'+i+'"><div class="q-meta"><h4>第 '+(i+1)+' 題</h4><span class="q-kind">'+esc(q.kind)+'｜'+esc(q.level)+'</span><span class="q-title">'+esc(chName(q.ch))+'</span>'+grpTag(q,i)+'</div>'+
+    '<div class="q-text">'+q.stem+'</div>'+
+    (mc?'<ol class="opts ex-opts">'+q.opts.map(function(o){return '<li><label><input type="radio" name="exq" value="'+o[0]+'"><b>('+o[0]+')</b><span>'+o[1].replace(/^<p>|<\/p>$/g,'')+'</span></label></li>';}).join('')+'</ol>'
+       :'<textarea class="ex-ans" rows="4" spellcheck="false" placeholder="先寫下你的答案，再按「看參考答案」"></textarea><p><button type="button" class="ex-start ex-reveal">看參考答案</button></p>')+
+    '<div class="ex-result" hidden></div></article>'+
+    '<div class="ex-next-row"><button type="button" class="ex-start" id="exNext"'+(a?'':' hidden')+'>'+(i+1<qs.length?'下一題 →':'看成績')+'</button>'+
+    (a?'':'<button type="button" class="ex-skip" id="exSkip">先跳過</button>')+'</div>';
+   var art=$('.ex-q',app);
+   if(a){if(mc){var r=$('input[value="'+a.pick+'"]',art);if(r)r.checked=true;}else $('textarea',art).value=a.text||'';reveal(q,art,a,true);}
+   else if(mc){$$('input',art).forEach(function(x){x.onchange=function(){var ok=x.value===q.key;st.ans[i]={pick:x.value,ok:ok};saveRun(st);reveal(q,art,st.ans[i],false);};});}
+   else $('.ex-reveal',art).onclick=function(){st.ans[i]={text:$('textarea',art).value,ok:null};saveRun(st);reveal(q,art,st.ans[i],false);};
+   $('#exPrev').onclick=function(){if(i)show(i-1);};
+   $('#exNext').onclick=next;var sk=$('#exSkip');if(sk)sk.onclick=next;
+   $('#exEnd').onclick=finish;
+   math(app);window.scrollTo(0,0);
+   function next(){var j=-1;for(var k=i+1;k<qs.length;k++)if(!st.ans[k]){j=k;break;}if(j<0)for(k=0;k<qs.length;k++)if(!st.ans[k]){j=k;break;}if(j<0||i+1>=qs.length&&j<0)finish();else show(j);}
+  }
+  function grpTag(q,i){if(!q.g)return '';var m=qs.filter(function(x){return x.g===q.g;}),j=m.indexOf(q);return '<span class="ex-grp">題組 '+(j+1)+' / '+m.length+'</span>';}
+  function reveal(q,art,a,again){var mc=q.kind==='選擇',res=$('.ex-result',art),h=teach(q),wk=qk(q);
+   $$('input,textarea',art).forEach(function(x){x.disabled=true;});var rb=$('.ex-reveal',art);if(rb)rb.remove();
+   var head;
+   if(mc){art.classList.add(a.ok?'ex-ok':'ex-bad');
+    $$('.ex-opts li',art).forEach(function(li){var v=$('input',li).value;if(v===q.key)li.classList.add('is-key');else if(v===a.pick)li.classList.add('is-wrong');});
+    head='<p class="ex-verdict">'+(a.ok?'✓ 答對了':'✗ 答錯了：你選 ('+a.pick+')，正確答案是 ('+q.key+')')+'</p>';}
+   else{if(a.ok!==null)art.classList.add(a.ok?'ex-ok':'ex-bad');
+    head='<p class="ex-verdict">對照參考答案，自己判斷：<button type="button" data-v="1"'+(a.ok===true?' class="on"':'')+'>我答對了</button><button type="button" data-v="0"'+(a.ok===false?' class="on"':'')+'>我答錯了</button></p>';}
+   res.innerHTML=head+'<p class="ex-pooling"></p>'+
+    '<p class="ex-links ex-teach"><a href="'+h+'" class="ex-go">📖 回到教學：'+esc(teachName(h))+' →</a><span class="ex-hint">看完按右下角「回到測驗」，會回到這一題。</span></p>'+
+    '<div class="sol">'+q.sol+'</div><p class="ex-links"><a href="'+h+'" class="ex-go">📖 回到教學：'+esc(teachName(h))+' →</a><a href="'+q.p+'.html#'+q.id+'" class="ex-go">看原題</a>'+'</p>';
+   res.hidden=false;
+   if(a.ok!==null&&a.ok!==undefined)decide(q,res,a.ok);
+   $$('.ex-go',res).forEach(function(l){l.onclick=function(){ls(KEY+':exback','1');};});
+   $$('.ex-verdict button',res).forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-v')==='1';a.ok=v;saveRun(st);art.classList.remove('ex-ok','ex-bad');art.classList.add(v?'ex-ok':'ex-bad');
+    $$('.ex-verdict button',res).forEach(function(x){x.classList.toggle('on',x===b);});decide(q,res,v);};});
+   math(res);var nx=$('#exNext');nx.hidden=false;var sk=$('#exSkip');if(sk)sk.remove();
+   var tl=$('.ex-tally',app);if(tl){var t=tally();tl.textContent='　答對 '+t[0]+'｜答錯 '+t[1];}
+   var pr=$('.ex-progress i',app);if(pr)pr.style.width=Math.round(Object.keys(st.ans).length/qs.length*100)+'%';
+   if(!again)res.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function finish(){var t=tally(),n=qs.length,un=n-Object.keys(st.ans).length,pend=0;Object.keys(st.ans).forEach(function(k){if(st.ans[k].ok===null)pend++;});
+   var left=ALL.filter(inPool).length;
+   app.innerHTML='<section class="sec ex-score"><h2>成績</h2><p class="ex-big">'+t[0]+' <small>/ '+n+'</small></p><p>答對 '+t[0]+' 題、答錯 '+t[1]+' 題'+(un?'、沒作答 '+un+' 題':'')+(pend?'、還沒自評 '+pend+' 題':'')+'。答對的題目已移出題庫，答錯的預設放回題庫；題庫現在還有 '+left+' 題。</p>'+
+    '<p><button type="button" class="ex-start" id="exAgain">再出一份</button>'+(t[1]?' <button type="button" class="ex-quit" id="exRedo">只重做答錯的 '+t[1]+' 題</button>':'')+'</p></section>'+
+    '<section class="sec"><h2>逐題回顧</h2><ol class="ex-review">'+qs.map(function(q,i){var a=st.ans[i],c=!a?'un':a.ok===true?'ok':a.ok===false?'bad':'un',m={ok:'✓',bad:'✗',un:'－'}[c];
+     return '<li class="ex-rv-'+c+'"><button type="button" data-i="'+i+'"><b>'+m+'</b> 第 '+(i+1)+' 題　'+esc(chName(q.ch))+'｜'+esc(q.title)+'</button></li>';}).join('')+'</ol></section>';
+   if(!st.saved&&un<n){st.saved=1;var h=J(KEY+':exams',[]),d=new Date();
+    h.unshift({t:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),r:st.r,s:t[0],n:n});ls(KEY+':exams',JSON.stringify(h.slice(0,30)));}
+   st.fin=1;saveRun(st);
+   $('#exAgain').onclick=function(){endRun();setup();};
+   var rd=$('#exRedo');if(rd)rd.onclick=function(){run(qs.filter(function(q,i){return st.ans[i]&&st.ans[i].ok===false;}),st.r+'（重做答錯）');};
+   $$('.ex-review button',app).forEach(function(b){b.onclick=function(){show(+b.getAttribute('data-i'));};});
+   window.scrollTo(0,0);}
+  if(st.fin)finish();else show(st.i);
+ };
+ /* 進行中的測驗：從教學頁回來（exam.html#resume）直接接著做；否則在出題頁上方提示 */
+ var cur=J(KEY+':exrun',null);
+ if(cur&&cur.ids&&cur.ids.length){
+  try{localStorage.removeItem(KEY+':exback');}catch(e){}
+  if(location.hash==='#resume'){history.replaceState(null,'',location.pathname);play(cur);}
+  else{setup();var bn=document.createElement('section');bn.className='sec ex-resume';
+   bn.innerHTML='<p><b>你有一份測驗還沒做完</b>（'+esc(cur.r||'')+'，第 '+((cur.i||0)+1)+' / '+cur.ids.length+' 題）。</p><p><button type="button" class="ex-start" id="exCont">繼續作答</button> <button type="button" class="ex-quit" id="exDrop">放棄這份</button></p>';
+   app.insertBefore(bn,app.firstChild);$('#exCont').onclick=function(){play(J(KEY+':exrun',cur));};$('#exDrop').onclick=function(){endRun();bn.remove();};}
+ }else setup();
 }
 
 /* =================== 我的重點與筆記 =================== */

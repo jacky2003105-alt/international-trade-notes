@@ -275,6 +275,10 @@ var ok=Math.abs(v-a)<=tol||Math.abs(v*100-a)<=tol||Math.abs(v/100-a)<=tol*0.01+1
 res.textContent=ok?'答對了':'再算算看';res.className='res '+(ok?'ok':'no');
 if(ok){var q=w.closest('.q');var t=q&&q.querySelector('.toggle');if(t&&t.getAttribute('aria-expanded')!=='true')t.click();}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.closest&&e.target.closest('.numans input')){var b=e.target.closest('.numans').querySelector('.chk');b&&b.click();}});})();
+/* 從測驗模式的「回到教學」過來：右下角顯示「回到測驗」，按了回到同一題（exam.html#resume）。 */
+(function(){var B=document.body,KEY=B.getAttribute('data-key')||'notes';if(B.getAttribute('data-page')==='exam')return;
+try{var r=JSON.parse(localStorage.getItem(KEY+':exrun')||'null');if(!r||!r.ids||!localStorage.getItem(KEY+':exback'))return;}catch(e){return;}
+var a=document.createElement('a');a.href='exam.html#resume';a.className='ex-back';a.innerHTML='← 回到測驗<small>第 '+((r.i||0)+1)+' / '+r.ids.length+' 題</small>';document.body.appendChild(a);})();
 
 /* 簡報對照：讀到哪一段（畫面上方約 35% 的位置），左邊就換成那一段的簡報 */
 (function(){
